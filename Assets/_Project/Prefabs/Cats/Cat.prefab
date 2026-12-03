@@ -12,7 +12,9 @@ GameObject:
   - component: {fileID: 7207047874169157909}
   - component: {fileID: 3971377487047251431}
   - component: {fileID: 4626767446353236984}
-  - component: {fileID: 5489008461923898386}
+  - component: {fileID: 3438306061768517491}
+  - component: {fileID: 658874633022226059}
+  - component: {fileID: 1579807951643898089}
   m_Layer: 0
   m_Name: Cat
   m_TagString: Untagged
@@ -115,7 +117,7 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &5489008461923898386
+--- !u!114 &3438306061768517491
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -124,7 +126,35 @@ MonoBehaviour:
   m_GameObject: {fileID: 583602771644533613}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f921bc664d113f8498e2d1d599e76ba9, type: 3}
+  m_Script: {fileID: 11500000, guid: c0af4d2bdec1df44b8d39949b2e4c6b4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Catopoly.Views.CatView
-  catTransform: {fileID: 3826995902109854944}
+  m_EditorClassIdentifier: Assembly-CSharp::Catopoly.Components.CatMovement
+  catId: 1
+  catName: "\u0411\u0430\u0440\u0441\u0438\u043A"
+  moveSpeed: 3
+--- !u!114 &658874633022226059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583602771644533613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 109058835ab20604c85e1a74908e14f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Catopoly.Components.CatRenderer
+  catMovement: {fileID: 3438306061768517491}
+--- !u!114 &1579807951643898089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 583602771644533613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 420f69bf05496f049a31cad9ee49d08e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Catopoly.Components.CatInput
+  catMovement: {fileID: 3438306061768517491}
