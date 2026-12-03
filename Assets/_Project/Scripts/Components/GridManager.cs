@@ -1,18 +1,29 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Catopoly.Data;
 using Catopoly.Data.Enums;
-using System;
 
 namespace Catopoly.Components
 {
     public class GridManager : MonoBehaviour
     {
+        public static GridManager Instance { get; private set; }
+
         [SerializeField] private int gridWidth = 30;
         [SerializeField] private int gridHeight = 30;
         [SerializeField] private LayerMask floorLayer;
+        [SerializeField] private GameObject conveyorPrefab;
+        [SerializeField] private GameObject machinePrefab;
+        [SerializeField] private GameObject boxPrefab;
 
         private GridData _gridData;
         private BuildMode _currentBuildMode;
+
+        // Реестры компонентов по координатам клетки
+        private readonly Dictionary<Vector2Int, ConveyorComponent> _conveyors = new();
+        private readonly Dictionary<Vector2Int, MachineComponent> _machines = new();
+        private readonly Dictionary<Vector2Int, BoxComponent> _boxes = new();
 
         public GridData GridData => _gridData;
         public BuildMode CurrentBuildMode => _currentBuildMode;
@@ -21,12 +32,34 @@ namespace Catopoly.Components
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
             _gridData = new GridData(gridWidth, gridHeight);
             _currentBuildMode = BuildMode.None;
+
+            // ВРЕМЕННО
+            SetBuildMode(BuildMode.PlaceConveyor);
         }
 
         private void Update()
         {
+            // Временное управление с клавиатуры
+            if (Input.GetKeyDown(KeyCode.Alpha1))
+                SetBuildMode(BuildMode.PlaceConveyor);
+            else if (Input.GetKeyDown(KeyCode.Alpha2))
+                SetBuildMode(BuildMode.PlaceMachine);
+            else if (Input.GetKeyDown(KeyCode.Alpha3))
+                SetBuildMode(BuildMode.PlaceBox);
+            else if (Input.GetKeyDown(KeyCode.Alpha0))
+                SetBuildMode(BuildMode.Remove);
+            else if (Input.GetKeyDown(KeyCode.Escape))
+                SetBuildMode(BuildMode.None);
+
             if (_currentBuildMode == BuildMode.None)
                 return;
 
@@ -57,21 +90,80 @@ namespace Catopoly.Components
             {
                 case BuildMode.PlaceConveyor:
                     _gridData.PlaceConveyor(coordinates, Direction.Right);
+                    SpawnPrefab(conveyorPrefab, coordinates);
                     break;
 
                 case BuildMode.PlaceMachine:
                     _gridData.PlaceMachine(coordinates);
+                    SpawnPrefab(machinePrefab, coordinates);
                     break;
 
                 case BuildMode.PlaceBox:
                     _gridData.PlaceBox(coordinates);
+                    SpawnPrefab(boxPrefab, coordinates);
                     break;
 
                 case BuildMode.Remove:
+                    RemoveObjectAt(coordinates);
                     _gridData.RemoveObject(coordinates);
                     break;
             }
         }
+
+        private void SpawnPrefab(GameObject prefab, Vector2Int coordinates)
+        {
+            if (prefab == null)
+                return;
+
+            Vector3 worldPos = CellToWorld(coordinates);
+            Instantiate(prefab, worldPos, Quaternion.identity);
+        }
+
+        private void RemoveObjectAt(Vector2Int coordinates)
+        {
+            if (_conveyors.TryGetValue(coordinates, out ConveyorComponent conveyor))
+            {
+                _conveyors.Remove(coordinates);
+                Destroy(conveyor.gameObject);
+            }
+            else if (_machines.TryGetValue(coordinates, out MachineComponent machine))
+            {
+                _machines.Remove(coordinates);
+                Destroy(machine.gameObject);
+            }
+            else if (_boxes.TryGetValue(coordinates, out BoxComponent box))
+            {
+                _boxes.Remove(coordinates);
+                Destroy(box.gameObject);
+            }
+        }
+
+        internal void RegisterConveyor(Vector2Int cell, ConveyorComponent conveyor)
+            => _conveyors[cell] = conveyor;
+
+        internal void UnregisterConveyor(Vector2Int cell)
+            => _conveyors.Remove(cell);
+
+        internal void RegisterMachine(Vector2Int cell, MachineComponent machine)
+            => _machines[cell] = machine;
+
+        internal void UnregisterMachine(Vector2Int cell)
+            => _machines.Remove(cell);
+
+        internal void RegisterBox(Vector2Int cell, BoxComponent box)
+            => _boxes[cell] = box;
+
+        internal void UnregisterBox(Vector2Int cell)
+            => _boxes.Remove(cell);
+
+        public ConveyorComponent GetConveyorAt(Vector2Int cell)
+            => _conveyors.TryGetValue(cell, out var c) ? c : null;
+
+        public MachineComponent GetMachineAt(Vector2Int cell)
+            => _machines.TryGetValue(cell, out var m) ? m : null;
+
+        public BoxComponent GetBoxAt(Vector2Int cell)
+            => _boxes.TryGetValue(cell, out var b) ? b : null;
 
         public void SetBuildMode(BuildMode mode)
         {
@@ -79,11 +171,16 @@ namespace Catopoly.Components
             OnBuildModeChanged?.Invoke(mode);
         }
 
-        private Vector2Int WorldToCell(Vector3 worldPosition)
+        public Vector2Int WorldToCell(Vector3 worldPosition)
         {
             int x = Mathf.FloorToInt(worldPosition.x);
             int z = Mathf.FloorToInt(worldPosition.z);
             return new Vector2Int(x, z);
+        }
+
+        public Vector3 CellToWorld(Vector2Int cell)
+        {
+            return new Vector3(cell.x + 0.5f, 0f, cell.y + 0.5f);
         }
     }
 }
