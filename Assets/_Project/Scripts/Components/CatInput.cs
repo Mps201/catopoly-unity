@@ -1,12 +1,16 @@
 using UnityEngine;
-using Catopoly.Components;
 
 namespace Catopoly.Components
 {
     [RequireComponent(typeof(CatMovement))]
     public class CatInput : MonoBehaviour
     {
-        [SerializeField] private CatMovement catMovement;
+        private CatMovement _catMovement;
+
+        private void Awake()
+        {
+            _catMovement = GetComponent<CatMovement>();
+        }
 
         private void Update()
         {
@@ -17,7 +21,7 @@ namespace Catopoly.Components
 
             if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, LayerMask.GetMask("Floor")))
             {
-                catMovement.MoveTo(hit.point);
+                _catMovement.MoveTo(hit.point);
             }
         }
     }

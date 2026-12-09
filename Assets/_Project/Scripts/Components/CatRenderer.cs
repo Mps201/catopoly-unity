@@ -6,11 +6,16 @@ namespace Catopoly.Components
     [RequireComponent(typeof(CatMovement))]
     public class CatRenderer : MonoBehaviour
     {
-        [SerializeField] private CatMovement catMovement;
+        private CatMovement _catMovement;
+
+        private void Awake()
+        {
+            _catMovement = GetComponent<CatMovement>();
+        }
 
         private void Update()
         {
-            CatData data = catMovement.Data;
+            CatData data = _catMovement.Data;
             Vector3 direction = data.TargetPosition - data.Position;
 
             if (direction.magnitude > 0.01f)
