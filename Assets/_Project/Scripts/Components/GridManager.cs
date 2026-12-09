@@ -20,7 +20,6 @@ namespace Catopoly.Components
         private GridData _gridData;
         private BuildMode _currentBuildMode;
 
-        // Реестры компонентов по координатам клетки
         private readonly Dictionary<Vector2Int, ConveyorComponent> _conveyors = new();
         private readonly Dictionary<Vector2Int, MachineComponent> _machines = new();
         private readonly Dictionary<Vector2Int, BoxComponent> _boxes = new();
@@ -41,25 +40,10 @@ namespace Catopoly.Components
             Instance = this;
             _gridData = new GridData(gridWidth, gridHeight);
             _currentBuildMode = BuildMode.None;
-
-            // ВРЕМЕННО
-            SetBuildMode(BuildMode.PlaceConveyor);
         }
 
         private void Update()
         {
-            // Временное управление с клавиатуры
-            if (Input.GetKeyDown(KeyCode.Alpha1))
-                SetBuildMode(BuildMode.PlaceConveyor);
-            else if (Input.GetKeyDown(KeyCode.Alpha2))
-                SetBuildMode(BuildMode.PlaceMachine);
-            else if (Input.GetKeyDown(KeyCode.Alpha3))
-                SetBuildMode(BuildMode.PlaceBox);
-            else if (Input.GetKeyDown(KeyCode.Alpha0))
-                SetBuildMode(BuildMode.Remove);
-            else if (Input.GetKeyDown(KeyCode.Escape))
-                SetBuildMode(BuildMode.None);
-
             if (_currentBuildMode == BuildMode.None)
                 return;
 
