@@ -10,7 +10,7 @@ namespace Catopoly.Components
 
         public InventoryData Data => _data;
 
-        private void Awake()
+        private void Start()
         {
             _cell = GridManager.Instance.WorldToCell(transform.position);
             _data = new InventoryData();

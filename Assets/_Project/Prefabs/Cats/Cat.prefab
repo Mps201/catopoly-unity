@@ -14,7 +14,6 @@ GameObject:
   - component: {fileID: 4626767446353236984}
   - component: {fileID: 3438306061768517491}
   - component: {fileID: 658874633022226059}
-  - component: {fileID: 1579807951643898089}
   m_Layer: 0
   m_Name: Cat
   m_TagString: Untagged
@@ -131,7 +130,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Catopoly.Components.CatMovement
   catId: 1
   catName: "\u0411\u0430\u0440\u0441\u0438\u043A"
-  moveSpeed: 3
 --- !u!114 &658874633022226059
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144,17 +142,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 109058835ab20604c85e1a74908e14f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Catopoly.Components.CatRenderer
-  catMovement: {fileID: 3438306061768517491}
---- !u!114 &1579807951643898089
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 583602771644533613}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 420f69bf05496f049a31cad9ee49d08e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Catopoly.Components.CatInput
   catMovement: {fileID: 3438306061768517491}

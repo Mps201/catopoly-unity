@@ -43,6 +43,9 @@ namespace Catopoly.Components
             if (gridManager == null || gridManager.GridData == null)
                 return;
 
+            if (gridManager.CurrentBuildMode == BuildMode.None)
+                return;
+
             GridData grid = gridManager.GridData;
 
             for (int x = 0; x < grid.Width; x++)
@@ -54,7 +57,7 @@ namespace Catopoly.Components
 
                     Vector3 cellCenter = new Vector3(x + 0.5f, 0.01f, z + 0.5f);
                     Gizmos.color = cellColor;
-                    Gizmos.DrawCube(cellCenter, new Vector3(1f, 0.01f, 1f));
+                    Gizmos.DrawWireCube(cellCenter, new Vector3(1f, 0.01f, 1f));
                 }
             }
 
@@ -62,7 +65,7 @@ namespace Catopoly.Components
             {
                 Vector3 hoverCenter = new Vector3(_hoveredCell.Value.x + 0.5f, 0.02f, _hoveredCell.Value.y + 0.5f);
                 Gizmos.color = hoverColor;
-                Gizmos.DrawCube(hoverCenter, new Vector3(1f, 0.02f, 1f));
+                Gizmos.DrawWireCube(hoverCenter, new Vector3(1f, 0.02f, 1f));
             }
         }
 

@@ -36,6 +36,11 @@ namespace Catopoly.Data
             return true;
         }
 
+        public ResourceData PeekResource()
+        {
+            return IsEmpty ? null : _resources.Peek();
+        }
+
         public ResourceData TryRemoveResource()
         {
             if (IsEmpty)
@@ -46,9 +51,29 @@ namespace Catopoly.Data
             return resource;
         }
 
-        public ResourceData PeekResource()
+        public ResourceData TryRemoveResource(ResourceType type)
         {
-            return IsEmpty ? null : _resources.Peek();
+            if (IsEmpty)
+                return null;
+
+            ResourceData[] resources = _resources.ToArray();
+            foreach (var resource in resources)
+            {
+                if (resource.Type == type)
+                {
+                    _resources.Clear();
+                    foreach (var r in resources)
+                    {
+                        if (r != resource)
+                            _resources.Enqueue(r);
+                    }
+
+                    OnResourceRemoved?.Invoke(this, resource);
+                    return resource;
+                }
+            }
+
+            return null;
         }
     }
 }

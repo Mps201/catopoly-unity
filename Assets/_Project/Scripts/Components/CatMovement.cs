@@ -9,28 +9,50 @@ namespace Catopoly.Components
     {
         [SerializeField] private int catId = 1;
         [SerializeField] private string catName = "Барсик";
-        [SerializeField] private float moveSpeed = 3f;
+        [SerializeField] private float arrivalThreshold = 0.5f;
 
         private CatData _data;
         private CatLogic _logic;
+        private Vector3? _target;
 
         public CatData Data => _data;
 
-        private void Awake()
+        private void Start()
         {
             _data = new CatData(catId, catName, transform.position);
             _logic = new CatLogic(_data);
+            _target = null;
         }
 
         private void Update()
         {
-            _logic.UpdateMovement(moveSpeed);
+            if (_target.HasValue)
+            {
+                _logic.MoveTo(_target.Value);
+            }
+
+            _logic.UpdateMovement(_data.Stats?.MovementSpeed ?? 3f);
             transform.position = _data.Position;
         }
 
-        public void MoveTo(Vector3 targetPosition)
+        public void SetTarget(Vector3 target)
         {
-            _logic.MoveTo(targetPosition);
+            _target = target;
+        }
+
+        public void ClearTarget()
+        {
+            _target = null;
+        }
+
+        public bool HasArrived(Vector3 target)
+        {
+            Vector3 flatPosition = transform.position;
+            Vector3 flatTarget = target;
+            flatPosition.y = 0;
+            flatTarget.y = 0;
+
+            return Vector3.Distance(flatPosition, flatTarget) < arrivalThreshold;
         }
     }
 }

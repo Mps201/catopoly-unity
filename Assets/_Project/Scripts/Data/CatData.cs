@@ -10,6 +10,7 @@ namespace Catopoly.Data
         public CatState State { get; set; }
         public Vector3 Position { get; set; }
         public Vector3 TargetPosition { get; set; }
+        public CatStats Stats { get; set; } = new CatStats();
 
         public CatData(int id, string name, Vector3 startPosition)
         {

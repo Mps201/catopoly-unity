@@ -8,24 +8,24 @@ namespace Catopoly.Components
     public class ConveyorComponent : MonoBehaviour
     {
         [SerializeField] private Direction direction = Direction.Right;
+        [SerializeField] private float transferCooldown = 0.5f;
 
         private ConveyorData _data;
+        private float _lastTransferTime;
 
         public ConveyorData Data => _data;
 
-        private void Awake()
+        private void Start()
         {
             Vector2Int cell = GridManager.Instance.WorldToCell(transform.position);
 
             _data = new ConveyorData(cell, direction);
+            _lastTransferTime = 0f;
 
             GridManager.Instance.RegisterConveyor(cell, this);
 
             ConveyorRenderer renderer = GetComponent<ConveyorRenderer>();
             renderer?.Initialize(_data);
-
-            // ВРЕМЕННО: добавляем тестовый ресурс
-            _data.TryAddResource(new ResourceData(ResourceType.Wool));
         }
 
         private void OnDestroy()
@@ -39,6 +39,9 @@ namespace Catopoly.Components
         private void Update()
         {
             if (_data == null || _data.IsEmpty)
+                return;
+
+            if (Time.time - _lastTransferTime < transferCooldown)
                 return;
 
             TryTransferResource();
@@ -56,6 +59,7 @@ namespace Catopoly.Components
             if (nextConveyor != null && nextConveyor.Data.TryAddResource(resource))
             {
                 _data.TryRemoveResource();
+                _lastTransferTime = Time.time;
                 return;
             }
 
@@ -63,6 +67,7 @@ namespace Catopoly.Components
             if (machine != null && machine.TryAcceptResource(resource))
             {
                 _data.TryRemoveResource();
+                _lastTransferTime = Time.time;
                 return;
             }
 
@@ -70,6 +75,7 @@ namespace Catopoly.Components
             if (box != null && box.TryAcceptResource(resource))
             {
                 _data.TryRemoveResource();
+                _lastTransferTime = Time.time;
             }
         }
 
