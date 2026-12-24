@@ -29,6 +29,10 @@ namespace Catopoly.Components
 
         public event Action<BuildMode> OnBuildModeChanged;
 
+        public IReadOnlyDictionary<Vector2Int, ConveyorComponent> Conveyors => _conveyors;
+        public IReadOnlyDictionary<Vector2Int, MachineComponent> Machines => _machines;
+        public IReadOnlyDictionary<Vector2Int, BoxComponent> Boxes => _boxes;
+
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -178,6 +182,38 @@ namespace Catopoly.Components
         public Vector3 CellToWorld(Vector2Int cell)
         {
             return new Vector3(cell.x + 0.5f, 0f, cell.y + 0.5f);
+        }
+
+        public void ClearAll()
+        {
+            foreach (var c in _conveyors.Values) Destroy(c.gameObject);
+            foreach (var m in _machines.Values) Destroy(m.gameObject);
+            foreach (var b in _boxes.Values) Destroy(b.gameObject);
+            _conveyors.Clear();
+            _machines.Clear();
+            _boxes.Clear();
+            _gridData = new GridData(gridWidth, gridHeight);
+        }
+
+        public ConveyorComponent SpawnConveyor(Vector2Int cell, Direction dir)
+        {
+            if (conveyorPrefab == null) return null;
+            var go = Instantiate(conveyorPrefab, CellToWorld(cell), Quaternion.identity);
+            var comp = go.GetComponent<ConveyorComponent>();
+            if (comp != null) comp.Direction = dir;
+            return comp;
+        }
+
+        public MachineComponent SpawnMachine(Vector2Int cell)
+        {
+            if (machinePrefab == null) return null;
+            return Instantiate(machinePrefab, CellToWorld(cell), Quaternion.identity).GetComponent<MachineComponent>();
+        }
+
+        public BoxComponent SpawnBox(Vector2Int cell)
+        {
+            if (boxPrefab == null) return null;
+            return Instantiate(boxPrefab, CellToWorld(cell), Quaternion.identity).GetComponent<BoxComponent>();
         }
     }
 }

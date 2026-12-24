@@ -34,5 +34,7 @@
   "ui.cat.state.idle": "Ожидает",
   "ui.cat.state.going.to.source": "Идёт к источнику",
   "ui.cat.state.working": "Работает",
-  "ui.cat.state.going.to.destination": "Несёт ресурс"
+  "ui.cat.state.going.to.destination": "Несёт ресурс",
+  "ui.save": "Сохранить",
+  "ui.load": "Загрузить"
 }

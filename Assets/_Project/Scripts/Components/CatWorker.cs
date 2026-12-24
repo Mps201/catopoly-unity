@@ -23,6 +23,8 @@ namespace Catopoly.Components
             ? _movement.Data.Name
             : gameObject.name;
 
+        public int CatId => _movement != null && _movement.Data != null ? _movement.Data.Id : -1;
+        
         public event Action<CatWorker> OnCatSelected;
 
         private void Start()
@@ -152,6 +154,15 @@ namespace Catopoly.Components
             var manager = ResourceService.Instance?.Manager;
             if (manager != null)
                 manager.Remove(resource.Type, 1);
+        }
+
+        public void ResetToIdle()
+        {
+            _movement?.ResetToStart();
+            if (_data == null) return;
+            _data.CurrentResource = null;
+            _data.ResetProduction();
+            _data.SetState(CatWorkerState.Idle);
         }
     }
 }

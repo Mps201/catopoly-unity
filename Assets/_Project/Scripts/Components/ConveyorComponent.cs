@@ -14,6 +14,11 @@ namespace Catopoly.Components
         private float _lastTransferTime;
 
         public ConveyorData Data => _data;
+        public Direction Direction
+        {
+            get => direction;
+            set => direction = value;
+        }
 
         private void Start()
         {

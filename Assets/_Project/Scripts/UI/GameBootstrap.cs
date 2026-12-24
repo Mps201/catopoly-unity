@@ -44,9 +44,12 @@ namespace Catopoly.UI
 
         private readonly List<CatWorker> _subscribedCats = new();
 
+        public static LocalizationService CurrentLocalization { get; private set; }
+
         private void Start()
         {
             _localization = new LocalizationService(ParseTables(), "ru");
+            CurrentLocalization = _localization;
 
             _resourceAdapter = new ResourceManagerAdapter(GetResourceManager());
             _buildAdapter = new GridBuildAdapter(GridManager.Instance);

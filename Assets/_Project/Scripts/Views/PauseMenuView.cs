@@ -6,11 +6,6 @@ using UnityEngine.UI;
 
 namespace Catopoly.Views
 {
-    /// <summary>
-    /// Представление меню паузы: связывает клики кнопок с событиями
-    /// интерфейса, показывает/скрывает панель и управляет Time.timeScale.
-    /// Игровой логики не содержит.
-    /// </summary>
     public class PauseMenuView : MonoBehaviour, IPauseMenuView
     {
         [Header("Кнопка открытия")]
@@ -23,99 +18,60 @@ namespace Catopoly.Views
         [SerializeField] private TMP_Text resumeText;
         [SerializeField] private Button languageButton;
         [SerializeField] private TMP_Text languageText;
+        [SerializeField] private Button saveButton;
+        [SerializeField] private TMP_Text saveText;
+        [SerializeField] private Button loadButton;
+        [SerializeField] private TMP_Text loadText;
 
-        /// <inheritdoc />
         public event Action OnOpenClicked;
-
-        /// <inheritdoc />
         public event Action OnResumeClicked;
-
-        /// <inheritdoc />
         public event Action OnLanguageToggleClicked;
+        public event Action OnSaveClicked;
+        public event Action OnLoadClicked;
 
         private void Awake()
         {
             if (openButton != null)
-            {
                 openButton.onClick.AddListener(() => OnOpenClicked?.Invoke());
-            }
 
             if (resumeButton != null)
-            {
                 resumeButton.onClick.AddListener(() => OnResumeClicked?.Invoke());
-            }
 
             if (languageButton != null)
-            {
                 languageButton.onClick.AddListener(() => OnLanguageToggleClicked?.Invoke());
-            }
+
+            if (saveButton != null)
+                saveButton.onClick.AddListener(() => OnSaveClicked?.Invoke());
+
+            if (loadButton != null)
+                loadButton.onClick.AddListener(() => OnLoadClicked?.Invoke());
         }
 
         private void OnDestroy()
         {
-            if (openButton != null)
-            {
-                openButton.onClick.RemoveAllListeners();
-            }
-
-            if (resumeButton != null)
-            {
-                resumeButton.onClick.RemoveAllListeners();
-            }
-
-            if (languageButton != null)
-            {
-                languageButton.onClick.RemoveAllListeners();
-            }
+            if (openButton != null) openButton.onClick.RemoveAllListeners();
+            if (resumeButton != null) resumeButton.onClick.RemoveAllListeners();
+            if (languageButton != null) languageButton.onClick.RemoveAllListeners();
+            if (saveButton != null) saveButton.onClick.RemoveAllListeners();
+            if (loadButton != null) loadButton.onClick.RemoveAllListeners();
         }
 
-        /// <inheritdoc />
         public void Show()
         {
-            if (pausePanel != null)
-            {
-                pausePanel.SetActive(true);
-            }
-
+            if (pausePanel != null) pausePanel.SetActive(true);
             Time.timeScale = 0f;
         }
 
-        /// <inheritdoc />
         public void Hide()
         {
-            if (pausePanel != null)
-            {
-                pausePanel.SetActive(false);
-            }
-
+            if (pausePanel != null) pausePanel.SetActive(false);
             Time.timeScale = 1f;
         }
 
-        /// <inheritdoc />
-        public void SetTitle(string text)
-        {
-            if (titleText != null)
-            {
-                titleText.text = text;
-            }
-        }
-
-        /// <inheritdoc />
-        public void SetResumeText(string text)
-        {
-            if (resumeText != null)
-            {
-                resumeText.text = text;
-            }
-        }
-
-        /// <inheritdoc />
-        public void SetLanguageText(string text)
-        {
-            if (languageText != null)
-            {
-                languageText.text = text;
-            }
-        }
+        public void SetTitle(string text) { if (titleText != null) titleText.text = text; }
+        public void SetResumeText(string text) { if (resumeText != null) resumeText.text = text; }
+        public void SetLanguageText(string text) { if (languageText != null) languageText.text = text; }
+        public void SetSaveText(string text) { if (saveText != null) saveText.text = text; }
+        public void SetLoadText(string text) { if (loadText != null) loadText.text = text; }
     }
 }

@@ -8,32 +8,19 @@ namespace Catopoly.Controllers
     /// </summary>
     public interface IPauseMenuView
     {
-        /// <summary>Срабатывает при нажатии кнопки открытия меню паузы.</summary>
         event Action OnOpenClicked;
-
-        /// <summary>Срабатывает при нажатии кнопки "Продолжить".</summary>
         event Action OnResumeClicked;
-
-        /// <summary>Срабатывает при нажатии кнопки переключения языка.</summary>
         event Action OnLanguageToggleClicked;
+        event Action OnSaveClicked;
+        event Action OnLoadClicked;
 
-        /// <summary>Показывает панель паузы и замораживает игру.</summary>
         void Show();
-
-        /// <summary>Скрывает панель паузы и возобновляет игру.</summary>
         void Hide();
-
-        /// <summary>Обновляет заголовок меню паузы.</summary>
-        /// <param name="text">Новый заголовок.</param>
         void SetTitle(string text);
-
-        /// <summary>Обновляет подпись кнопки "Продолжить".</summary>
-        /// <param name="text">Новая подпись.</param>
         void SetResumeText(string text);
-
-        /// <summary>Обновляет подпись кнопки переключения языка.</summary>
-        /// <param name="text">Новая подпись.</param>
         void SetLanguageText(string text);
+        void SetSaveText(string text);
+        void SetLoadText(string text);
     }
 
     /// <summary>
@@ -47,12 +34,6 @@ namespace Catopoly.Controllers
         private readonly LocalizationService _localization;
         private bool _disposed;
 
-        /// <summary>
-        /// Создаёт презентер, подписывается на клики представления
-        /// и смену языка, заполняет строки.
-        /// </summary>
-        /// <param name="view">Представление меню паузы.</param>
-        /// <param name="localization">Сервис локализации.</param>
         public PauseMenuPresenter(IPauseMenuView view, LocalizationService localization)
         {
             _view = view;
@@ -66,39 +47,23 @@ namespace Catopoly.Controllers
             RefreshAll();
         }
 
-        private void OnOpenClicked()
-        {
-            _view.Show();
-        }
+        private void OnOpenClicked() => _view.Show();
 
-        private void OnResumeClicked()
-        {
-            _view.Hide();
-        }
+        private void OnResumeClicked() => _view.Hide();
 
-        private void OnLanguageToggleClicked()
-        {
-            _localization.ToggleLanguage();
-        }
+        private void OnLanguageToggleClicked() => _localization.ToggleLanguage();
 
-        private void OnLanguageChanged()
-        {
-            RefreshAll();
-        }
+        private void OnLanguageChanged() => RefreshAll();
 
-        /// <summary>
-        /// Обновляет все локализованные строки представления.
-        /// </summary>
         private void RefreshAll()
         {
             _view.SetTitle(_localization.Get("ui.pause.title"));
             _view.SetResumeText(_localization.Get("ui.pause.resume"));
             _view.SetLanguageText(_localization.Get("ui.lang.toggle"));
+            _view.SetSaveText(_localization.Get("ui.save"));
+            _view.SetLoadText(_localization.Get("ui.load"));
         }
 
-        /// <summary>
-        /// Отписывается от событий представления и локализации.
-        /// </summary>
         public void Dispose()
         {
             if (_disposed)

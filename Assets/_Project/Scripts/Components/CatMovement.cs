@@ -16,12 +16,14 @@ namespace Catopoly.Components
         private Vector3? _target;
 
         public CatData Data => _data;
+        private Vector3 _startPosition;
 
         private void Start()
         {
             _data = new CatData(catId, catName, transform.position);
             _logic = new CatLogic(_data);
             _target = null;
+            _startPosition = transform.position;
         }
 
         private void Update()
@@ -53,6 +55,13 @@ namespace Catopoly.Components
             flatTarget.y = 0;
 
             return Vector3.Distance(flatPosition, flatTarget) < arrivalThreshold;
+        }
+
+        public void ResetToStart()
+        {
+            transform.position = _startPosition;
+            if (_data != null) _data.Position = _startPosition;
+            ClearTarget();
         }
     }
 }

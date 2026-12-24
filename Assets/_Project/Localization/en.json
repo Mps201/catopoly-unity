@@ -34,5 +34,7 @@
   "ui.cat.state.idle": "Idle",
   "ui.cat.state.going.to.source": "Going to source",
   "ui.cat.state.working": "Working",
-  "ui.cat.state.going.to.destination": "Carrying resource"
+  "ui.cat.state.going.to.destination": "Carrying resource",
+  "ui.save": "Save",
+  "ui.load": "Load"
 }
