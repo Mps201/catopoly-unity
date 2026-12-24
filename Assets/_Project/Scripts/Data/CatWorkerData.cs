@@ -23,10 +23,11 @@ namespace Catopoly.Data
         public event Action<ResourceData> OnResourcePicked;
         public event Action<ResourceData> OnResourceDropped;
         public event Action<float> OnProductionProgressChanged;
+        public event Action<ResourceType> OnResourceProduced;
+        public void RaiseResourceProduced(ResourceType type) => OnResourceProduced?.Invoke(type);
 
         public float GetProductionTime()
         {
-            // Базовое время БЕЗ станка (замедлено в 2 раза)
             float baseTime = 0f;
             switch (ProductToProduce)
             {
@@ -69,6 +70,12 @@ namespace Catopoly.Data
         public void RaiseResourceDropped(ResourceData resource)
         {
             OnResourceDropped?.Invoke(resource);
+        }
+
+        public void SetProduct(ResourceType product)
+        {
+            ProductToProduce = product;
+            InputResource = CatRecipes.GetInputFor(product);
         }
     }
 }

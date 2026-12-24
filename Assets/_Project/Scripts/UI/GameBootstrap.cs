@@ -204,7 +204,7 @@ namespace Catopoly.UI
                 }
             }
 
-            public string Name => _worker != null ? _worker.name : string.Empty;
+            public string Name => _worker != null ? _worker.CatName : string.Empty;
 
             public CatAction CurrentAction => _worker != null && _worker.Data != null
                 ? _worker.Data.Action

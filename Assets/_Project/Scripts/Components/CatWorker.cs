@@ -12,25 +12,16 @@ namespace Catopoly.Components
     {
         [Header("Специализация и действие")]
         [SerializeField] private CatSpecialization specialization = CatSpecialization.GeneralWorker;
-        [SerializeField] private CatAction action = CatAction.GroomSelf;
-
-        [Header("Ресурсы")]
-        [SerializeField] private ResourceType inputResource = ResourceType.None;
-        [SerializeField] private ResourceType productToProduce = ResourceType.Wool;
-
-        [Header("Источник (откуда брать ресурс)")]
-        [SerializeField] private ConveyorComponent sourceConveyor = null;
-        [SerializeField] private MachineComponent sourceMachine = null;
-
-        [Header("Назначение (куда класть ресурс)")]
-        [SerializeField] private ConveyorComponent destinationConveyor = null;
-        [SerializeField] private BoxComponent destinationBox = null;
+        [SerializeField] private CatAction action = CatAction.None;
 
         private CatWorkerData _data;
         private CatWorkLogic _logic;
         private CatMovement _movement;
 
         public CatWorkerData Data => _data;
+        public string CatName => _movement != null && _movement.Data != null
+            ? _movement.Data.Name
+            : gameObject.name;
 
         public event Action<CatWorker> OnCatSelected;
 
@@ -39,39 +30,22 @@ namespace Catopoly.Components
             _data = new CatWorkerData
             {
                 Specialization = specialization,
-                Action = action,
-                InputResource = inputResource,
-                ProductToProduce = productToProduce
+                Action = CatAction.None
             };
-
-            if (sourceConveyor != null)
-            {
-                _data.SourceCell = GridManager.Instance.WorldToCell(sourceConveyor.transform.position);
-            }
-            else if (sourceMachine != null)
-            {
-                _data.SourceCell = GridManager.Instance.WorldToCell(sourceMachine.transform.position);
-            }
-            _data.UsesMachine = sourceMachine != null;
-
-            if (destinationConveyor != null)
-            {
-                _data.DestinationCell = GridManager.Instance.WorldToCell(destinationConveyor.transform.position);
-            }
-            else if (destinationBox != null)
-            {
-                _data.DestinationCell = GridManager.Instance.WorldToCell(destinationBox.transform.position);
-            }
 
             _logic = new CatWorkLogic(_data);
             _movement = GetComponent<CatMovement>();
 
             _data.OnStateChanged += OnStateChanged;
+            _data.OnResourceProduced += OnResourceProduced;
+            _data.OnResourcePicked += OnResourcePicked;
         }
 
         private void OnDestroy()
         {
             _data.OnStateChanged -= OnStateChanged;
+            _data.OnResourceProduced -= OnResourceProduced;
+            _data.OnResourcePicked -= OnResourcePicked;
         }
 
         private void Update()
@@ -143,19 +117,22 @@ namespace Catopoly.Components
             _data.Action = action;
         }
 
-        public void SetInputResource(ResourceType resource)
+        public void SetInputResource(ResourceType input)
         {
-            _data.InputResource = resource;
+            _data.InputResource = input;
         }
 
         public void SetProduct(ResourceType product)
         {
             _data.ProductToProduce = product;
+            _data.InputResource = CatRecipes.GetInputFor(product);
         }
 
         public void SetSource(Vector2Int? cell)
         {
             _data.SourceCell = cell;
+            _data.UsesMachine = cell.HasValue
+                && GridManager.Instance.GetMachineAt(cell.Value) != null;
         }
 
         public void SetDestination(Vector2Int? cell)
@@ -163,42 +140,18 @@ namespace Catopoly.Components
             _data.DestinationCell = cell;
         }
 
-        public void SetSourceConveyor(ConveyorComponent conveyor)
+        private void OnResourceProduced(ResourceType type)
         {
-            sourceConveyor = conveyor;
-            sourceMachine = null;
-            _data.SourceCell = conveyor != null
-                ? GridManager.Instance.WorldToCell(conveyor.transform.position)
-                : (Vector2Int?)null;
-            _data.UsesMachine = false;
+            var manager = ResourceService.Instance?.Manager;
+            if (manager != null)
+                manager.Add(type, 1);
         }
 
-        public void SetSourceMachine(MachineComponent machine)
+        private void OnResourcePicked(ResourceData resource)
         {
-            sourceMachine = machine;
-            sourceConveyor = null;
-            _data.SourceCell = machine != null
-                ? GridManager.Instance.WorldToCell(machine.transform.position)
-                : (Vector2Int?)null;
-            _data.UsesMachine = machine != null;
-        }
-
-        public void SetDestinationConveyor(ConveyorComponent conveyor)
-        {
-            destinationConveyor = conveyor;
-            destinationBox = null;
-            _data.DestinationCell = conveyor != null
-                ? GridManager.Instance.WorldToCell(conveyor.transform.position)
-                : (Vector2Int?)null;
-        }
-
-        public void SetDestinationBox(BoxComponent box)
-        {
-            destinationBox = box;
-            destinationConveyor = null;
-            _data.DestinationCell = box != null
-                ? GridManager.Instance.WorldToCell(box.transform.position)
-                : (Vector2Int?)null;
+            var manager = ResourceService.Instance?.Manager;
+            if (manager != null)
+                manager.Remove(resource.Type, 1);
         }
     }
 }

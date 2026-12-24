@@ -75,25 +75,36 @@ namespace Catopoly.Components
             switch (_currentBuildMode)
             {
                 case BuildMode.PlaceConveyor:
+                    if (IsCellOccupied(coordinates)) return;
                     _gridData.PlaceConveyor(coordinates, Direction.Right);
                     SpawnPrefab(conveyorPrefab, coordinates);
                     break;
 
                 case BuildMode.PlaceMachine:
+                    if (IsCellOccupied(coordinates)) return;
                     _gridData.PlaceMachine(coordinates);
                     SpawnPrefab(machinePrefab, coordinates);
                     break;
 
                 case BuildMode.PlaceBox:
+                    if (IsCellOccupied(coordinates)) return;
                     _gridData.PlaceBox(coordinates);
                     SpawnPrefab(boxPrefab, coordinates);
                     break;
 
                 case BuildMode.Remove:
+                    if (!IsCellOccupied(coordinates)) return;
                     RemoveObjectAt(coordinates);
                     _gridData.RemoveObject(coordinates);
                     break;
             }
+        }
+
+        private bool IsCellOccupied(Vector2Int cell)
+        {
+            return _conveyors.ContainsKey(cell)
+                || _machines.ContainsKey(cell)
+                || _boxes.ContainsKey(cell);
         }
 
         private void SpawnPrefab(GameObject prefab, Vector2Int coordinates)

@@ -36,15 +36,46 @@ namespace Catopoly.Logic
 
         private void HandleIdle()
         {
+            if (_data.Action == CatAction.None)
+                return;
+
             if (_data.Action == CatAction.GroomSelf)
             {
                 _data.ResetProduction();
                 _data.SetState(CatWorkerState.Working);
+                return;
             }
-            else if (_data.SourceCell.HasValue)
-            {
+
+            if (_data.ProductToProduce == ResourceType.None)
+                return;
+            if (!_data.SourceCell.HasValue || !_data.DestinationCell.HasValue)
+                return;
+
+            if (HasResourceAtSource())
                 _data.SetState(CatWorkerState.GoingToSource);
+        }
+
+        private bool HasResourceAtSource()
+        {
+            ConveyorComponent conveyor = GridManager.Instance.GetConveyorAt(_data.SourceCell.Value);
+            if (conveyor != null && !conveyor.Data.IsEmpty)
+            {
+                foreach (var resource in conveyor.Data.Resources)
+                {
+                    if (resource.Type == _data.InputResource)
+                        return true;
+                }
             }
+
+            MachineComponent machine = GridManager.Instance.GetMachineAt(_data.SourceCell.Value);
+            if (machine != null && machine.Data.IsOccupied)
+            {
+                ResourceData stored = machine.Data.StoredResource;
+                if (stored != null && stored.Type == _data.InputResource)
+                    return true;
+            }
+
+            return false;
         }
 
         private void HandleWorking(float deltaTime)
@@ -62,38 +93,39 @@ namespace Catopoly.Logic
         private void CompleteProduction()
         {
             _data.CurrentResource = new ResourceData(_data.ProductToProduce);
+            _data.RaiseResourceProduced(_data.ProductToProduce); 
             _data.ResetProduction();
             _data.SetState(CatWorkerState.GoingToDestination);
         }
 
         public bool TryPickResource()
         {
-            if (!_data.SourceCell.HasValue)
-                return false;
+            if (!_data.SourceCell.HasValue) return false;
+            if (_data.Action == CatAction.GroomSelf) return false;
+            if (_data.InputResource == ResourceType.None) return false;
 
-            if (_data.Action == CatAction.GroomSelf)
-                return false;
-
-            ConveyorComponent sourceConveyor = GridManager.Instance.GetConveyorAt(_data.SourceCell.Value);
-            if (sourceConveyor != null && !sourceConveyor.Data.IsEmpty)
+            ConveyorComponent conveyor = GridManager.Instance.GetConveyorAt(_data.SourceCell.Value);
+            if (conveyor != null && !conveyor.Data.IsEmpty)
             {
-                ResourceData resource = sourceConveyor.Data.TryRemoveResource(_data.InputResource);
-                if (resource != null)
+                ResourceData r = conveyor.Data.TryRemoveResource(_data.InputResource);
+                if (r != null)
                 {
-                    _data.CurrentResource = resource;
-                    _data.RaiseResourcePicked(resource);
+                    _data.CurrentResource = r;
+                    _data.RaiseResourcePicked(r);
                     return true;
                 }
             }
 
-            MachineComponent sourceMachine = GridManager.Instance.GetMachineAt(_data.SourceCell.Value);
-            if (sourceMachine != null)
+            MachineComponent machine = GridManager.Instance.GetMachineAt(_data.SourceCell.Value);
+            if (machine != null)
             {
-                ResourceData resource = sourceMachine.TryTakeResource();
-                if (resource != null)
+                ResourceData r = machine.Data.StoredResource;
+                // ← КЛЮЧ: проверяем тип, иначе станок отдаёт что попало
+                if (r != null && r.Type == _data.InputResource)
                 {
-                    _data.CurrentResource = resource;
-                    _data.RaiseResourcePicked(resource);
+                    machine.TryTakeResource();
+                    _data.CurrentResource = r;
+                    _data.RaiseResourcePicked(r);
                     return true;
                 }
             }
