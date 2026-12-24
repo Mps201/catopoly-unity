@@ -71,19 +71,31 @@ namespace Catopoly.Logic
             if (!_data.SourceCell.HasValue)
                 return false;
 
-            ConveyorComponent source = GridManager.Instance.GetConveyorAt(_data.SourceCell.Value);
-            if (source == null || source.Data.IsEmpty)
-                return false;
-
             if (_data.Action == CatAction.GroomSelf)
                 return false;
 
-            ResourceData resource = source.Data.TryRemoveResource(_data.InputResource);
-            if (resource != null)
+            ConveyorComponent sourceConveyor = GridManager.Instance.GetConveyorAt(_data.SourceCell.Value);
+            if (sourceConveyor != null && !sourceConveyor.Data.IsEmpty)
             {
-                _data.CurrentResource = resource;
-                _data.RaiseResourcePicked(resource);
-                return true;
+                ResourceData resource = sourceConveyor.Data.TryRemoveResource(_data.InputResource);
+                if (resource != null)
+                {
+                    _data.CurrentResource = resource;
+                    _data.RaiseResourcePicked(resource);
+                    return true;
+                }
+            }
+
+            MachineComponent sourceMachine = GridManager.Instance.GetMachineAt(_data.SourceCell.Value);
+            if (sourceMachine != null)
+            {
+                ResourceData resource = sourceMachine.TryTakeResource();
+                if (resource != null)
+                {
+                    _data.CurrentResource = resource;
+                    _data.RaiseResourcePicked(resource);
+                    return true;
+                }
             }
 
             return false;

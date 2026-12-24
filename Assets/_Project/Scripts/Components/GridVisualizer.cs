@@ -79,6 +79,9 @@ namespace Catopoly.Components
                 case CellType.Conveyor:
                     return conveyorColor;
                 case CellType.Machine:
+                    MachineComponent machine = GridManager.Instance.GetMachineAt(cell.Coordinates);
+                    if (machine != null && machine.Data.IsOccupied)
+                        return new Color(1f, 0.5f, 0f);
                     return machineColor;
                 case CellType.Box:
                     return boxColor;

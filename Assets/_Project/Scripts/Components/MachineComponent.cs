@@ -1,48 +1,39 @@
 using UnityEngine;
 using Catopoly.Data;
-using Catopoly.Data.Enums;
 
 namespace Catopoly.Components
 {
     public class MachineComponent : MonoBehaviour
     {
-        [SerializeField] private ResourceType inputResource = ResourceType.Wool;
-        [SerializeField] private ResourceType outputResource = ResourceType.Fabric;
-        [SerializeField] private float productionTime = 5f;
-
         private MachineData _data;
+        private Vector2Int _cell;
 
         public MachineData Data => _data;
 
-        private void Awake()
+        private void Start()
         {
-            Vector2Int cell = GridManager.Instance.WorldToCell(transform.position);
-            RecipeData recipe = new RecipeData(inputResource, outputResource, productionTime);
-            _data = new MachineData(cell, recipe);
+            _cell = GridManager.Instance.WorldToCell(transform.position);
+            _data = new MachineData(_cell);
 
-            GridManager.Instance.RegisterMachine(cell, this);
+            GridManager.Instance.RegisterMachine(_cell, this);
         }
 
         private void OnDestroy()
         {
             if (_data != null)
             {
-                GridManager.Instance?.UnregisterMachine(_data.Position);
+                GridManager.Instance?.UnregisterMachine(_cell);
             }
         }
 
         public bool TryAcceptResource(ResourceData resource)
         {
-            if (resource.Type != _data.Recipe.Input)
-                return false;
-
-            _data.StartProduction();
-            return true;
+            return _data.TryAcceptResource(resource);
         }
 
-        private void Update()
+        public ResourceData TryTakeResource()
         {
-            _data?.UpdateProduction(Time.deltaTime);
+            return _data.TryTakeResource();
         }
     }
 }

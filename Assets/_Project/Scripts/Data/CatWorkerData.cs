@@ -16,6 +16,7 @@ namespace Catopoly.Data
         public CatWorkerState State { get; set; } = CatWorkerState.Idle;
         public float ProductionTimer { get; set; }
         public float ProductionProgress { get; set; }
+        public bool UsesMachine { get; set; } = false;
         public CatStats Stats { get; } = new CatStats();
 
         public event Action<CatWorkerState> OnStateChanged;
@@ -25,14 +26,19 @@ namespace Catopoly.Data
 
         public float GetProductionTime()
         {
+            // Базовое время БЕЗ станка (замедлено в 2 раза)
             float baseTime = 0f;
             switch (ProductToProduce)
             {
-                case ResourceType.Wool: baseTime = 3f; break;
-                case ResourceType.Fabric: baseTime = 5f; break;
+                case ResourceType.Wool: baseTime = 6f; break;
+                case ResourceType.Fabric: baseTime = 10f; break;
                 case ResourceType.Scarf:
-                case ResourceType.Gloves: baseTime = 8f; break;
+                case ResourceType.Gloves: baseTime = 16f; break;
             }
+
+            if (UsesMachine)
+                baseTime /= 2f;
+
             return baseTime / Stats.ProductionSpeed;
         }
 

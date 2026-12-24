@@ -1,60 +1,41 @@
 using System;
 using UnityEngine;
-using Catopoly.Data.Enums;
 
 namespace Catopoly.Data
 {
     public class MachineData
     {
         public Vector2Int Position { get; }
-        public RecipeData Recipe { get; private set; }
-        public bool IsWorking { get; private set; }
-        public float Progress { get; private set; }
+        public ResourceData StoredResource { get; private set; }
+        public bool IsOccupied => StoredResource != null;
 
-        public event Action<MachineData> OnStateChanged;
-        public event Action<MachineData, ResourceData> OnProductReady;
+        public event Action<MachineData, ResourceData> OnResourceStored;
+        public event Action<MachineData, ResourceData> OnResourceTaken;
 
-        public MachineData(Vector2Int position, RecipeData recipe)
+        public MachineData(Vector2Int position)
         {
             Position = position;
-            Recipe = recipe;
         }
 
-        public void StartProduction()
+        public bool TryAcceptResource(ResourceData resource)
         {
-            if (IsWorking)
-                return;
+            if (IsOccupied)
+                return false;
 
-            IsWorking = true;
-            Progress = 0f;
-            OnStateChanged?.Invoke(this);
+            StoredResource = resource;
+            OnResourceStored?.Invoke(this, resource);
+            return true;
         }
 
-        public void UpdateProduction(float deltaTime)
+        public ResourceData TryTakeResource()
         {
-            if (!IsWorking)
-                return;
+            if (!IsOccupied)
+                return null;
 
-            Progress += deltaTime;
-
-            if (Progress >= Recipe.ProductionTime)
-            {
-                CompleteProduction();
-            }
-        }
-
-        private void CompleteProduction()
-        {
-            IsWorking = false;
-            Progress = 0f;
-            ResourceData product = new ResourceData(Recipe.Output);
-            OnProductReady?.Invoke(this, product);
-            OnStateChanged?.Invoke(this);
-        }
-
-        public void SetRecipe(RecipeData recipe)
-        {
-            Recipe = recipe;
+            ResourceData resource = StoredResource;
+            StoredResource = null;
+            OnResourceTaken?.Invoke(this, resource);
+            return resource;
         }
     }
 }
