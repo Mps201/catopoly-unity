@@ -50,6 +50,8 @@ namespace Catopoly.Components
             if (!Input.GetMouseButtonDown(0))
                 return;
 
+            if (UnityEngine.EventSystems.EventSystem.current != null && UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject()) return;
+
             HandleClick();
         }
 
